@@ -156,9 +156,10 @@ export function App() {
     const berriesEarned = doubleChestTriggered ? baseBerries * 2 : baseBerries;
     const bountyGained = berriesEarned * 120 + (bossDefeatedNow ? 15000 : 1500);
 
-    // Clone unitStats & saberStats
+    // Clone unitStats, saberStats & Smartick question rotation history
     const nextUnitStats = { ...state.unitStats };
     const nextSaberStats = { ...state.saberStats };
+    const nextMissedSet = new Set<string>(state.missedQuestionIds ?? []);
 
     for (const outcome of summary.questionOutcomes) {
       const uStat = nextUnitStats[outcome.unitId] ?? {
@@ -169,10 +170,15 @@ export function App() {
         bossDefeated: false,
         answeredQuestionIds: [],
       };
+      const updatedUnitAnswered = uStat.answeredQuestionIds.includes(outcome.questionId)
+        ? uStat.answeredQuestionIds
+        : [...uStat.answeredQuestionIds, outcome.questionId];
+
       nextUnitStats[outcome.unitId] = {
         ...uStat,
         attempts: uStat.attempts + 1,
         correct: uStat.correct + (outcome.correctFirstTry ? 1 : 0),
+        answeredQuestionIds: updatedUnitAnswered,
       };
 
       const sKey = `${outcome.unitId}::${outcome.saberBasico}`;
@@ -181,12 +187,30 @@ export function App() {
         attempts: prevSaber.attempts + 1,
         mistakes: prevSaber.mistakes + (outcome.correctFirstTry ? 0 : 1),
       };
+
+      if (outcome.correctFirstTry) {
+        nextMissedSet.delete(outcome.questionId);
+      } else {
+        nextMissedSet.add(outcome.questionId);
+      }
     }
 
-    // Track answered IDs & session progress on primary unit
+    // Update FIFO recent history (oldest -> newest, max 160 entries)
+    const sessionIdSet = new Set(summary.answeredQuestionIds);
+    const nextRecentQuestionIds = [
+      ...(state.recentQuestionIds ?? []).filter((id) => !sessionIdSet.has(id)),
+      ...summary.answeredQuestionIds,
+    ].slice(-160);
+
+    // Track session progress on primary unit
     const primaryStat = nextUnitStats[summary.unitId];
     const mergedAnswered = Array.from(
-      new Set([...primaryStat.answeredQuestionIds, ...summary.answeredQuestionIds])
+      new Set([
+        ...primaryStat.answeredQuestionIds,
+        ...summary.questionOutcomes
+          .filter((o) => o.unitId === summary.unitId)
+          .map((o) => o.questionId),
+      ])
     );
 
     nextUnitStats[summary.unitId] = {
@@ -229,6 +253,8 @@ export function App() {
       totalSessions: prev.totalSessions + 1,
       unitStats: nextUnitStats,
       saberStats: nextSaberStats,
+      recentQuestionIds: nextRecentQuestionIds,
+      missedQuestionIds: Array.from(nextMissedSet),
       unlockedGears: nextGears,
       unlockedCharacters: nextUnlockedCharacters,
       activeCharacter: newlyUnlockedGear ?? prev.activeCharacter,

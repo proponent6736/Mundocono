@@ -70,6 +70,8 @@ export function createInitialSaveState(): SaveState {
     soundEnabled: true,
     unitStats: createEmptyUnitStats(),
     saberStats: {},
+    recentQuestionIds: [],
+    missedQuestionIds: [],
   };
 }
 
@@ -134,6 +136,12 @@ export function sanitizeSaveState(raw: unknown): SaveState {
     soundEnabled: typeof obj.soundEnabled === 'boolean' ? obj.soundEnabled : true,
     unitStats: mergedUnitStats,
     saberStats: obj.saberStats && typeof obj.saberStats === 'object' ? obj.saberStats : {},
+    recentQuestionIds: Array.isArray(obj.recentQuestionIds)
+      ? obj.recentQuestionIds.filter((x): x is string => typeof x === 'string')
+      : [],
+    missedQuestionIds: Array.isArray(obj.missedQuestionIds)
+      ? obj.missedQuestionIds.filter((x): x is string => typeof x === 'string')
+      : [],
   };
 }
 

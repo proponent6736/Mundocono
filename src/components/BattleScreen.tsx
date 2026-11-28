@@ -28,6 +28,7 @@ export interface BattleResultSummary {
   firstTryCorrect: number;
   answeredQuestionIds: string[];
   questionOutcomes: Array<{
+    questionId: string;
     unitId: number;
     saberBasico: string;
     correctFirstTry: boolean;
@@ -87,7 +88,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
   const [heroHp, setHeroHp] = useState(100);
   const [solvedUniqueIds, setSolvedUniqueIds] = useState<string[]>([]);
   const [firstTryTracker, setFirstTryTracker] = useState<
-    Record<string, { unitId: number; saberBasico: string; correctFirstTry: boolean }>
+    Record<string, { questionId: string; unitId: number; saberBasico: string; correctFirstTry: boolean }>
   >({});
 
   // Combat animations & feedback state
@@ -165,6 +166,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = ({
       setFirstTryTracker((prev) => ({
         ...prev,
         [currentQ.id]: {
+          questionId: currentQ.id,
           unitId: currentQ.unitId,
           saberBasico: currentQ.saberBasico,
           correctFirstTry: isCorrect,

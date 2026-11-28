@@ -11,6 +11,13 @@ function shuffleArray<T>(items: T[]): T[] {
   return arr;
 }
 
+/**
+ * Smartick-style question rotation:
+ * 1) Never-seen questions first (balanced across weak saberes + light randomness).
+ * 2) Previously missed questions next (spaced out using recency order).
+ * 3) Previously mastered questions last, strictly preferring least-recently-seen IDs
+ *    so recent sessions do not repeat until the full pool has rotated through.
+ */
 function selectSmartQuestions(
   pool: Question[],
   count: number,
@@ -18,13 +25,39 @@ function selectSmartQuestions(
 ): Question[] {
   if (pool.length <= count) return shuffleArray(pool);
 
+  const recentIds = state.recentQuestionIds ?? [];
+  const recentIndexMap = new Map<string, number>();
+  recentIds.forEach((id, idx) => recentIndexMap.set(id, idx));
+
+  const missedSet = new Set(state.missedQuestionIds ?? []);
+  const latestBatchStart = Math.max(0, recentIds.length - 10);
+
   const scored = pool.map((q) => {
     const unitStat = state.unitStats[q.unitId];
-    const answeredAlready = unitStat?.answeredQuestionIds.includes(q.id) ? 1 : 0;
+    const hasBeenSeen =
+      Boolean(unitStat?.answeredQuestionIds.includes(q.id)) ||
+      recentIndexMap.has(q.id);
+    const wasMissed = missedSet.has(q.id);
     const saberKey = `${q.unitId}::${q.saberBasico}`;
-    const mistakes = state.saberStats[saberKey]?.mistakes ?? 0;
-    // Lower score = higher priority: unseen questions first, then weak saberes, plus random jitter
-    const priorityScore = answeredAlready * 10 - Math.min(mistakes, 5) + Math.random() * 4;
+    const saberMistakes = state.saberStats[saberKey]?.mistakes ?? 0;
+    const recentPos = recentIndexMap.get(q.id) ?? -1;
+    const seenVeryRecently = recentPos >= latestBatchStart;
+
+    let priorityScore: number;
+
+    if (!hasBeenSeen) {
+      // Tier 1: Unseen questions always go first; softly prioritize weak saberes + jitter
+      priorityScore = -10000 - Math.min(saberMistakes, 6) * 2 + Math.random() * 6;
+    } else if (wasMissed) {
+      // Tier 2: Previously failed questions (prefer ones not seen in the very last 10)
+      const recencyPenalty = seenVeryRecently ? 1200 + recentPos : Math.max(0, recentPos) * 4;
+      priorityScore = -5000 + recencyPenalty + Math.random() * 6;
+    } else {
+      // Tier 3: Mastered questions rotated strictly from oldest-seen to newest-seen
+      const recencyScore = recentPos === -1 ? -200 : recentPos * 10;
+      priorityScore = recencyScore - Math.min(saberMistakes, 4) * 2 + Math.random() * 14;
+    }
+
     return { q, priorityScore };
   });
 

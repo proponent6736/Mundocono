@@ -140,6 +140,8 @@ export interface SaveState {
   soundEnabled: boolean;
   unitStats: Record<number, UnitStats>;
   saberStats: Record<string, SaberStats>; // key: `${unitId}::${saberBasico}`
+  recentQuestionIds: string[]; // FIFO history (oldest -> newest) for Smartick rotation
+  missedQuestionIds: string[]; // First-try missed question IDs for spaced reinforcement
 }
 
 export type AppScreen =
