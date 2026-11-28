@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="seaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="55%" stop-color="#0369a1" />
+      <stop offset="100%" stop-color="#0b2545" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047" />
+      <stop offset="50%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#b45309" />
+    </linearGradient>
+    <linearGradient id="hatGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="100%" stop-color="#eab308" />
+    </linearGradient>
+  </defs>
+  <!-- Background Ocean Badge -->
+  <rect width="512" height="512" rx="108" fill="url(#seaGrad)" />
+  <!-- Sun / Log Pose Halo -->
+  <circle cx="256" cy="245" r="175" fill="#fef3c7" opacity="0.16" />
+  <circle cx="256" cy="245" r="158" fill="none" stroke="url(#goldGrad)" stroke-width="14" />
+  <!-- Compass ticks -->
+  <g stroke="#fde68a" stroke-width="6" stroke-linecap="round" opacity="0.8">
+    <line x1="256" y1="68" x2="256" y2="92" />
+    <line x1="256" y1="398" x2="256" y2="422" />
+    <line x1="78" y1="245" x2="102" y2="245" />
+    <line x1="410" y1="245" x2="434" y2="245" />
+  </g>
+  <!-- Ocean waves at bottom -->
+  <path d="M56 348 Q126 318 196 348 T336 348 T456 348 L456 436 Q256 462 56 436 Z" fill="#0284c7" opacity="0.85" />
+  <path d="M56 376 Q136 346 216 376 T376 376 T456 376 L456 446 Q256 472 56 446 Z" fill="#075985" />
+  <!-- Straw Hat Brim (drawn first so crown + red ribbon sit cleanly on top) -->
+  <ellipse cx="256" cy="236" rx="146" ry="34" fill="url(#hatGrad)" stroke="#92400e" stroke-width="8" />
+  <ellipse cx="256" cy="242" rx="108" ry="18" fill="#ca8a04" opacity="0.3" />
+  <!-- Straw Hat Crown -->
+  <path d="M166 226 C166 132 346 132 346 226 Q256 240 166 226 Z" fill="url(#hatGrad)" stroke="#92400e" stroke-width="8" />
+  <!-- Straw texture lines -->
+  <path d="M202 170 Q256 160 310 170" fill="none" stroke="#ca8a04" stroke-width="4" opacity="0.7" />
+  <path d="M184 190 Q256 180 328 190" fill="none" stroke="#ca8a04" stroke-width="4" opacity="0.7" />
+  <!-- Iconic Red Ribbon -->
+  <path d="M166 204 Q256 216 346 204 L346 226 Q256 238 166 226 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="5" />
+  <!-- Open Book / Knowledge Emblem under hat -->
+  <path d="M160 292 Q208 276 256 298 Q304 276 352 292 L342 364 Q298 350 256 370 Q214 350 170 364 Z" fill="#fffbeb" stroke="#78350f" stroke-width="7" stroke-linejoin="round" />
+  <line x1="256" y1="298" x2="256" y2="370" stroke="#78350f" stroke-width="6" />
+  <!-- Sparkles -->
+  <path d="M122 142 L130 160 L148 168 L130 176 L122 194 L114 176 L96 168 L114 160 Z" fill="#fde047" />
+  <path d="M390 128 L396 142 L410 148 L396 154 L390 168 L384 154 L370 148 L384 142 Z" fill="#fde047" />
+  <!-- Title Banner -->
+  <rect x="92" y="388" width="328" height="62" rx="31" fill="#7c2d12" stroke="#fbbf24" stroke-width="6" />
+  <text x="256" y="430" text-anchor="middle" font-family="Trebuchet MS, Arial, sans-serif" font-weight="900" font-size="36" fill="#fef08a" letter-spacing="2">MUNDOCONO</text>
+</svg>
